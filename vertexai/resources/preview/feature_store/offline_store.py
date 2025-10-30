@@ -214,7 +214,7 @@ def fetch_historical_feature_values(
     session_options = bigframes.BigQueryOptions(
         credentials=credentials,
         project=project,
-        location=location,
+        location="US",
         application_name=application_name,
     )
     session = bigframes.connect(session_options)
