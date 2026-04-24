@@ -86,6 +86,11 @@ class DataSource:
         """Returns name qualified timestamp column e.g. `name.feature_timestamp`."""
         return f"{self.qualifying_name}.{self.timestamp_column}"
 
+    @property
+    def comma_separated_row_num_columns(self) -> str:
+        """Returns column names for the order by used in the initial CTE as a salting strategy."""
+        return ",".join(self.data_columns + [self.timestamp_column]) 
+
 
 def _generate_eid_check(entity_data: DataSource, feature: DataSource):
     """Generate equality check for entity columns of feature against matching columns in entity_data."""
@@ -118,7 +123,9 @@ _PITL_QUERY_TEMPLATE_RAW = """WITH
 {{ textwrap.indent(entity_data.sql, ' ' * 4) }}
   ),
   {{ entity_data.qualifying_name }} AS (
-    SELECT *, ROW_NUMBER() OVER() AS row_num,
+    SELECT *, ROW_NUMBER() OVER(
+        ORDER BY {{ entity_data.comma_separated_row_num_columns }}
+    ) AS row_num,
     FROM entity_df_without_row_num
   ),
 
